@@ -11,9 +11,14 @@
  *    pada <script id="learning-session"> di index.html.
  * 5. Sheet `Project Requests` menyimpan brief project yang menyetujui pengiriman.
  * 6. (Opsional) Tambahkan Script Property `GEMINI_API_KEY` untuk mengaktifkan Gemini chatbot.
- * 7. Setiap kali kode ini diubah, deploy versi baru Web app.
+ * 7. Sheet `Testimoni` menyimpan testimoni pengunjung. Kolom Status berisi 'Tampil';
+ *    ubah menjadi 'Sembunyikan' untuk menyembunyikan testimoni dari website.
+ * 8. Setiap kali kode ini diubah, deploy versi baru Web app
+ *    (Deploy > Manage deployments > Edit > Version: New version).
  */
 var SHEET_NAME = 'Pendaftar';
+var TESTI_SHEET = 'Testimoni';
+var TESTI_HEADERS = ['Timestamp', 'ID', 'Nama', 'Peran', 'Rating', 'Testimoni', 'Status'];
 var HEADERS = ['Timestamp', 'Kursus', 'Nama', 'Email', 'WhatsApp', 'Instansi', 'Jurusan/Semester'];
 
 function doPost(e) {
@@ -23,6 +28,20 @@ function doPost(e) {
     if (data.mode === 'chat') return chatReply(data);
     lock.waitLock(15000);
     var ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (data.mode === 'testimonial') {
+      if (!data.consent) throw new Error('Consent is required');
+      var nama = clean(data.nama, 60), pesan = clean(data.pesan, 500);
+      if (!nama || pesan.length < 10) throw new Error('Invalid testimonial');
+      var tSheet = ss.getSheetByName(TESTI_SHEET) || ss.insertSheet(TESTI_SHEET);
+      if (tSheet.getLastRow() === 0) {
+        tSheet.appendRow(TESTI_HEADERS);
+        tSheet.getRange(1,1,1,TESTI_HEADERS.length).setFontWeight('bold');
+        tSheet.setFrozenRows(1);
+      }
+      var rating = Math.max(1, Math.min(5, parseInt(data.rating, 10) || 5));
+      tSheet.appendRow([new Date(), clean(data.id, 40), nama, clean(data.peran, 80), rating, pesan, 'Tampil']);
+      return ContentService.createTextOutput(JSON.stringify({ok:true})).setMimeType(ContentService.MimeType.JSON);
+    }
     if (data.mode === 'project_request') {
       if (!data.consent) throw new Error('Consent is required');
       var projectSheet = ss.getSheetByName('Project Requests') || ss.insertSheet('Project Requests');
@@ -48,6 +67,31 @@ function doPost(e) {
   } finally {
     try { lock.releaseLock(); } catch (ignored) {}
   }
+}
+
+// Mengirim daftar testimoni (JSONP) agar bisa dibaca website dari domain mana pun.
+// Hanya nama, peran, rating, dan isi testimoni yang dikirim; tidak ada data pribadi lain.
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  var items = [];
+  if (p.mode === 'testimonials') {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TESTI_SHEET);
+    if (sheet && sheet.getLastRow() > 1) {
+      var rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, TESTI_HEADERS.length).getValues();
+      for (var i = rows.length - 1; i >= 0 && items.length < 60; i--) {
+        var r = rows[i];
+        if (String(r[6]).toLowerCase() === 'sembunyikan' || !r[2] || !r[5]) continue;
+        items.push({id: String(r[1] || ('row' + (i + 2))), nama: String(r[2]), peran: String(r[3] || ''), rating: Number(r[4]) || 5, pesan: String(r[5])});
+      }
+      items.reverse(); // lama -> baru, testimoni terbaru tampil paling akhir
+    }
+  }
+  var out = JSON.stringify({ok: true, items: items});
+  var cb = String(p.callback || '');
+  if (/^[A-Za-z_$][\w$]*$/.test(cb)) {
+    return ContentService.createTextOutput(cb + '(' + out + ')').setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(out).setMimeType(ContentService.MimeType.JSON);
 }
 
 // Set GEMINI_API_KEY in Apps Script > Project Settings > Script Properties.
