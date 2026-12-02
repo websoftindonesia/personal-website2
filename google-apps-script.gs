@@ -102,12 +102,12 @@ function chatReply(data) {
   if (key && data.message) {
     try {
       var history = [];
-      try { history = JSON.parse(String(data.history || '[]')).slice(-8); } catch (ignored) {}
-      var contents = history.filter(function(m){return m && (m.role==='user'||m.role==='model') && m.text;}).map(function(m){return {role:m.role,parts:[{text:String(m.text).slice(0,700)}]};});
-      if (!contents.length || contents[contents.length-1].role !== 'user') contents.push({role:'user',parts:[{text:String(data.message).slice(0,700)}]});
-      var response = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent', {
-        method:'post', contentType:'application/json', headers:{'x-goog-api-key':key}, muteHttpExceptions:true, timeout:20000,
-        payload:JSON.stringify({systemInstruction:{parts:[{text:'Kamu adalah kelinci asisten yang ramah untuk website portofolio M. Fawwaz. Jawab dalam Bahasa Indonesia, ringkas, bantu calon klien memperjelas kebutuhan project, jangan menjanjikan harga atau jadwal yang belum disepakati, dan ingatkan agar tidak mengirim data rahasia.'}]},contents:contents,generationConfig:{temperature:0.6,maxOutputTokens:220,thinkingConfig:{thinkingLevel:"low"}}})
+      try { history = JSON.parse(String(data.history || '[]')).slice(-4); } catch (ignored) {}
+      var contents = history.filter(function(m){return m && (m.role==='user'||m.role==='model') && m.text;}).map(function(m){return {role:m.role,parts:[{text:String(m.text).slice(0,350)}]};});
+      if (!contents.length || contents[contents.length-1].role !== 'user') contents.push({role:'user',parts:[{text:String(data.message).slice(0,350)}]});
+      var response = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
+        method:'post', contentType:'application/json', headers:{'x-goog-api-key':key}, muteHttpExceptions:true, timeout:12000,
+        payload:JSON.stringify({systemInstruction:{parts:[{text:'Kamu adalah kelinci asisten yang ramah untuk website portofolio M. Fawwaz. Jawab dalam Bahasa Indonesia, ringkas, bantu calon klien memperjelas kebutuhan project, jangan menjanjikan harga atau jadwal yang belum disepakati, dan ingatkan agar tidak mengirim data rahasia.'}]},contents:contents,generationConfig:{temperature:0.6,maxOutputTokens:140,thinkingConfig:{thinkingLevel:"minimal"}}})
       });
       var result=JSON.parse(response.getContentText());
       if (result.candidates && result.candidates[0].content.parts[0].text) answer=result.candidates[0].content.parts[0].text;
