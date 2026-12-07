@@ -1,0 +1,205 @@
+/* =====================================================================
+   perf-motion.css  —  dimuat PALING AKHIR (setelah site-polish.css)
+   Tujuan: animasi ringan & halus, semua visual (gambar/emoji) tampil,
+   plus urutan masuk: Welcome -> animasi transisi -> Home.
+   Prinsip: hanya transform/opacity (di-composite GPU), tanpa blur
+   animasi, jeda otomatis saat di luar layar / tab tersembunyi.
+   ===================================================================== */
+
+:root{
+  --pm-ease:cubic-bezier(.22,1,.36,1);        /* keluar halus */
+  --pm-ease-io:cubic-bezier(.76,0,.24,1);     /* masuk-keluar tegas */
+  --pm-bg1:#27314b;--pm-bg2:#13151d;--pm-bg3:#08090d;
+}
+
+/* ---------- 1. Emoji & simbol: selalu punya font cadangan ----------
+   Menambah rentang glyph ke keluarga font yang sudah dipakai situs,
+   jadi emoji (🐇 🎉 📌) berwarna dan simbol (✦ ⌘ ☰ ✓ ◈) tidak jadi kotak kosong. */
+@font-face{font-family:"Manrope";font-weight:100 900;font-display:swap;
+  src:local("Segoe UI Symbol"),local("Apple Symbols"),local("Noto Sans Symbols 2"),local("Noto Sans Symbols"),local("DejaVu Sans");
+  unicode-range:U+2190-21FF,U+2300-23FF,U+25A0-25FF,U+2600-27BF,U+2B00-2BFF}
+@font-face{font-family:"DM Sans";font-weight:100 900;font-display:swap;
+  src:local("Segoe UI Symbol"),local("Apple Symbols"),local("Noto Sans Symbols 2"),local("Noto Sans Symbols"),local("DejaVu Sans");
+  unicode-range:U+2190-21FF,U+2300-23FF,U+25A0-25FF,U+2600-27BF,U+2B00-2BFF}
+@font-face{font-family:"Manrope";font-weight:100 900;font-display:swap;
+  src:local("Apple Color Emoji"),local("Segoe UI Emoji"),local("Noto Color Emoji"),local("Twemoji Mozilla");
+  unicode-range:U+1F000-1FAFF,U+1F1E6-1F1FF,U+2728,U+26A1,U+2B50,U+200D,U+FE0F}
+@font-face{font-family:"DM Sans";font-weight:100 900;font-display:swap;
+  src:local("Apple Color Emoji"),local("Segoe UI Emoji"),local("Noto Color Emoji"),local("Twemoji Mozilla");
+  unicode-range:U+1F000-1FAFF,U+1F1E6-1F1FF,U+2728,U+26A1,U+2B50,U+200D,U+FE0F}
+html body,html button,html input,html textarea{
+  font-family:'DM Sans','Segoe UI','Helvetica Neue',Arial,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+html h1,html h2,html h3,html h4,html .brand,html .page-brand{
+  font-family:Manrope,'DM Sans','Segoe UI',Arial,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+html{text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+
+/* ---------- 2. Gambar: tidak ada yang "hilang" ---------- */
+img{image-orientation:from-image}
+img.pm-img-loading{opacity:0}
+img.pm-img-ready{opacity:1;transition:opacity .45s var(--pm-ease)}
+/* pengganti ikon yang gagal dimuat (menggantikan display:none lama) */
+.pm-img-fallback{display:inline-grid;place-items:center;min-width:1.6em;min-height:1.6em;aspect-ratio:1;border-radius:.45em;
+  background:linear-gradient(145deg,#e8eeff,#d6e0ff);color:#1d4ed8;font:800 .8em/1 Manrope,sans-serif;text-transform:uppercase}
+html[data-theme="dark"] .pm-img-fallback{background:linear-gradient(145deg,#26304f,#1b2340);color:#bcd0ff}
+
+/* ---------- 3. Dekorasi berat -> versi ringan ---------- */
+/* blob: blur(60-90px) diganti gradien radial statis (tanpa filter) */
+html .blob,html .bg-blob{filter:none!important;margin:0!important;translate:none!important;
+  background:radial-gradient(closest-side,var(--c,#bcd3ff),transparent 72%)!important;opacity:.6!important;
+  animation:pm-drift 26s ease-in-out infinite alternate!important}
+html .blob.b1{--c:#bcd3ff}html .blob.b2{--c:#e0c8ff;animation-delay:-8s!important}html .blob.b3{--c:#c8f0e0;animation-delay:-15s!important}
+html .bg-blob{--c:#bcd3ff;opacity:.4!important}html .bg-blob+.bg-blob{--c:#e0c8ff}
+html[data-theme="dark"] .blob,html[data-theme="dark"] .bg-blob{filter:none!important;opacity:.32!important;--c:#3b5bd0}
+html[data-theme="dark"] .blob.b2,html[data-theme="dark"] .bg-blob+.bg-blob{--c:#7a4fd6}
+html[data-theme="dark"] .blob.b3{--c:#2f8f6c}
+@keyframes pm-drift{to{transform:translate3d(40px,-26px,0) scale(1.12)}}
+
+/* hero:before blur kecil -> hapus filter, tetap gradien */
+html .hero:before{filter:none!important}
+html[data-theme="dark"] .hero:before{filter:none!important;opacity:.55}
+
+/* kilau teks judul: animasi background-position (repaint tiap frame) -> statis */
+html .hero h1 span{animation:none!important;background-size:100% 100%!important;
+  background-image:linear-gradient(90deg,#087cff,#8b6bff)!important}
+html[data-theme="dark"] .hero h1 span{background-image:linear-gradient(90deg,#7fb0ff,#b7a4ff)!important}
+/* teks berganti: tanpa filter blur, hanya opacity+transform */
+html #heroDynamicText{display:inline-block;transition:opacity .3s var(--pm-ease),transform .3s var(--pm-ease)!important;filter:none!important}
+html #heroDynamicText.is-changing{opacity:0!important;transform:translate3d(0,.35em,0)!important;filter:none!important}
+
+/* kilau bar skill: pakai transform saja & hanya saat terlihat */
+html .skill-meter span:after{animation-duration:3.2s}
+
+/* efek mouse yang selalu jalan -> dimatikan / diganti versi hemat di JS */
+html .cursor-glow{display:none!important}
+html .click-ring{animation-duration:.5s}
+
+/* backdrop-filter: radius besar sangat mahal. Hanya navigasi yang dipertahankan, dengan radius kecil */
+html .nav,html .page-nav{-webkit-backdrop-filter:blur(10px) saturate(1.15);backdrop-filter:blur(10px) saturate(1.15)}
+html .float-tag,html .focus-chips span,html .code-card,html .toast,html .nav-links,html .nav-more-menu{
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+html .float-tag,html .focus-chips span,html .code-card{background-color:rgba(255,255,255,.88)}
+html[data-theme="dark"] .float-tag,html[data-theme="dark"] .focus-chips span,html[data-theme="dark"] .code-card{background-color:rgba(26,30,44,.9)}
+html .project-modal,html .lightbox{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+/* loader antarhalaman: hilangkan glow blur 90px */
+html .nav-loader:before,html .nav-loader:after{display:none!important}
+html .nl-mark:after{animation:none!important}
+
+/* transisi nav yang tadinya dimatikan permanen -> dipulihkan, halus */
+html .nav{transition:transform .5s var(--pm-ease),background-color .3s ease,box-shadow .3s ease!important}
+
+/* ---------- 4. Hemat baterai: jeda animasi yang tidak terlihat ---------- */
+html.pm-hidden *,html.pm-hidden *:before,html.pm-hidden *:after,
+.pm-off,.pm-off *,.pm-off *:before,.pm-off *:after{animation-play-state:paused!important}
+html.pm-lite .blob,html.pm-lite .bg-blob,html.pm-lite .sym,html.pm-lite .hero-canvas,html.pm-lite .cur-ring{display:none!important}
+html.pm-lite .orbit,html.pm-lite .orbiter,html.pm-lite .orbiter span{animation-duration:60s!important}
+
+/* ---------- 5. Reveal saat scroll: lebih halus ---------- */
+html .reveal{transition:opacity .7s var(--pm-ease),transform .8s var(--pm-ease)}
+html .reveal{transform:translate3d(0,22px,0)}
+html .reveal.visible{transform:none}
+html .reveal.from-left{transform:translate3d(-36px,0,0)}
+html .reveal.from-right{transform:translate3d(36px,0,0)}
+html .reveal.pop{transform:translate3d(0,16px,0) scale(.94)}
+html .reveal.visible.from-left,html .reveal.visible.from-right,html .reveal.visible.pop{transform:none}
+/* kartu: hover cukup transform, bukan 'all' */
+html .project,html .service,html .cert,html .quote,html .skill,html .exp-card{
+  transition:transform .35s var(--pm-ease),box-shadow .35s ease,opacity .7s var(--pm-ease)}
+
+/* kursor cincin versi hemat (digerakkan JS dengan transform saja) */
+html .cur-ring{left:0;top:0;will-change:transform}
+
+/* ---------- 6. WELCOME SCREEN + ANIMASI TAMBAHAN -> HOME ---------- */
+html .intro-screen{position:fixed!important;inset:0!important;z-index:1000;display:grid!important;place-items:center;
+  width:100vw!important;height:100vh!important;height:100dvh!important;min-height:0!important;padding:0!important;
+  overflow:hidden!important;background:transparent!important;color:#fff!important;
+  transition:none!important;visibility:visible!important;opacity:1!important;contain:layout paint style}
+html .intro-screen:before,html .intro-screen:after{display:none!important}
+
+/* 5 panel vertikal = satu gradien utuh; membuka seperti kerai */
+.pm-panels{position:absolute;inset:0;pointer-events:none}
+.pm-panel{position:absolute;top:0;bottom:0;left:calc(var(--i)*20%);width:calc(20% + 1px);
+  background:radial-gradient(ellipse at 50% 38%,var(--pm-bg1) 0%,var(--pm-bg2) 44%,var(--pm-bg3) 100%);
+  background-size:500% 100%;background-position:calc(var(--i)*25%) 0;
+  transform:translate3d(0,0,0);backface-visibility:hidden;
+  transition:transform .95s var(--pm-ease-io) calc(var(--i)*75ms)}
+.pm-open .pm-panel{transform:translate3d(0,-101%,0)}
+.pm-open .pm-panel:nth-child(even){transform:translate3d(0,101%,0)}
+
+.pm-center{position:relative;z-index:1;display:grid;justify-items:center;gap:30px;padding:0 20px;text-align:center}
+html .intro-name{margin:0!important;padding:0!important;animation:none!important;
+  font:800 clamp(34px,7vw,64px)/1.1 Manrope,'DM Sans',sans-serif;letter-spacing:-.06em;color:#fff;
+  text-shadow:0 8px 30px rgba(120,160,255,.28)}
+.pm-w{display:inline-block;white-space:nowrap}
+.pm-ch{display:inline-block;opacity:0;transform:translate3d(0,.55em,0)}
+.pm-in .pm-ch{opacity:1;transform:none;
+  transition:opacity .6s ease calc(var(--i)*36ms),transform .85s var(--pm-ease) calc(var(--i)*36ms)}
+.pm-out .pm-ch{opacity:0;transform:translate3d(0,-.5em,0);
+  transition:opacity .35s ease calc(var(--i)*16ms),transform .55s var(--pm-ease-io) calc(var(--i)*16ms)}
+
+.pm-bar{width:min(220px,52vw);height:2px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden;
+  transition:opacity .35s ease}
+.pm-bar i{display:block;height:100%;transform:scaleX(var(--p,.08));transform-origin:left;
+  background:linear-gradient(90deg,#4d75ff,#a46cff);transition:transform .6s var(--pm-ease)}
+.pm-out .pm-bar{opacity:0}
+
+/* animasi tambahan: monogram "M." digambar, lalu kerai terbuka ke Home */
+.pm-mark{position:absolute;z-index:1;left:50%;top:50%;width:132px;height:132px;margin:-66px 0 0 -66px;
+  display:grid;place-items:center;opacity:0;transform:scale(.7);pointer-events:none}
+.pm-mark svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.pm-mark circle{fill:none;stroke:#7da2ff;stroke-width:2.5;stroke-linecap:round;
+  stroke-dasharray:339.3;stroke-dashoffset:339.3}
+.pm-mark b{font:800 46px/1 Manrope,'DM Sans',sans-serif;letter-spacing:-.06em;color:#fff;
+  opacity:0;transform:scale(.6)}
+.pm-mark b span{color:#7da2ff}
+.pm-mark-on .pm-mark{opacity:1;transform:scale(1);transition:opacity .35s ease,transform .7s var(--pm-ease)}
+.pm-mark-on .pm-mark circle{stroke-dashoffset:0;transition:stroke-dashoffset .8s var(--pm-ease-io)}
+.pm-mark-on .pm-mark b{opacity:1;transform:none;transition:opacity .4s ease .25s,transform .6s var(--pm-ease) .25s}
+.pm-open .pm-mark{opacity:0;transform:scale(1.7);transition:opacity .45s ease,transform .8s var(--pm-ease-io)}
+
+.pm-skip{position:absolute;z-index:2;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));
+  border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#dbe4ff;border-radius:999px;
+  padding:8px 15px;font:600 12px/1 'DM Sans',sans-serif;cursor:pointer;opacity:0;transition:opacity .4s ease .6s,background .2s}
+.pm-skip:hover,.pm-skip:focus-visible{background:rgba(255,255,255,.16);outline:2px solid #7da2ff;outline-offset:2px}
+.pm-in .pm-skip{opacity:1}
+.pm-open .pm-skip,.pm-open .pm-bar,.pm-open .pm-center{opacity:0;pointer-events:none}
+
+/* ---------- 7. Home masuk bertahap (setelah kerai terbuka) ---------- */
+.hero .eyebrow{--pm-i:0}.hero h1{--pm-i:1}.hero .lead{--pm-i:2}.hero .hero-actions{--pm-i:3}
+.hero .availability{--pm-i:4}.hero .focus-chips{--pm-i:5}.hero .hero-visual{--pm-i:2}
+html.pm-pre:not(.pm-enter) :is(.hero .eyebrow,.hero h1,.hero .lead,.hero .hero-actions,.hero .availability,.hero .focus-chips,.hero .hero-visual){opacity:0;transform:translate3d(0,30px,0)}
+html.pm-pre:not(.pm-enter) .hero .hero-visual{transform:translate3d(0,24px,0) scale(.93)}
+html.pm-pre:not(.pm-enter) .hero .orbiter,html.pm-pre:not(.pm-enter) .hero .float-tag{opacity:0}
+html.pm-pre:not(.pm-enter) .nav-wrap{transform:translate3d(0,-130%,0)}
+html.pm-pre:not(.pm-enter) .hero:before{opacity:0}
+html.pm-pre.pm-enter :is(.hero .eyebrow,.hero h1,.hero .lead,.hero .hero-actions,.hero .availability,.hero .focus-chips,.hero .hero-visual){
+  transition:opacity .9s var(--pm-ease),transform 1.1s var(--pm-ease);
+  transition-delay:calc(var(--pm-base,0ms) + var(--pm-i,0)*95ms)}
+html.pm-pre.pm-enter .hero .orbiter,html.pm-pre.pm-enter .hero .float-tag{
+  transition:opacity .8s ease;transition-delay:calc(var(--pm-base,0ms) + 700ms)}
+html.pm-pre.pm-enter .nav-wrap{transition:transform .9s var(--pm-ease);transition-delay:var(--pm-base,0ms)}
+html.pm-pre.pm-enter .hero:before{transition:opacity 1.2s ease;transition-delay:var(--pm-base,0ms)}
+
+/* halaman lain (masuk langsung lewat menu): naik halus tanpa JS */
+@keyframes pm-rise{from{opacity:0;transform:translate3d(0,22px,0)}to{opacity:1;transform:none}}
+html[data-mpa-jump="1"] .page-nav{animation:pm-rise .6s var(--pm-ease) both}
+html[data-mpa-jump="1"] main>section:first-of-type .section-head{animation:pm-rise .8s var(--pm-ease) .08s both}
+
+/* ---------- 8. Aksesibilitas: kurangi gerak ---------- */
+@media (prefers-reduced-motion:reduce){
+  html .blob,html .bg-blob,html .orbit,html .orbiter,html .orbiter span,html .sym{animation:none!important}
+  .pm-panel,.pm-ch,.pm-mark,.pm-mark *{transition-duration:.01s!important;transition-delay:0s!important}
+  html.pm-pre:not(.pm-enter) :is(.hero .eyebrow,.hero h1,.hero .lead,.hero .hero-actions,.hero .availability,.hero .focus-chips,.hero .hero-visual),html.pm-pre:not(.pm-enter) .hero .orbiter,
+  html.pm-pre:not(.pm-enter) .hero .float-tag,html.pm-pre:not(.pm-enter) .nav-wrap{opacity:1;transform:none}
+  html[data-mpa-jump="1"] .page-nav,html[data-mpa-jump="1"] main>section:first-of-type .section-head{animation:none}
+}
+
+/* sebelum panel dibangun JS, layar welcome tetap gelap (tanpa kilatan Home) */
+html:not(.pm-ready) .intro-screen{background:radial-gradient(ellipse at 50% 38%,var(--pm-bg1) 0%,var(--pm-bg2) 44%,var(--pm-bg3) 100%)!important}
+html .intro-screen.pm-fade{opacity:0!important;transition:opacity .25s ease!important}
+/* progress baca: transform (tanpa layout) menggantikan width */
+html .reading-progress{width:100%!important;transform-origin:0 50%;transform:scaleX(0)}
+.orbiter .pm-img-fallback,.tech-track .pm-img-fallback{width:100%;height:100%}
+
+/* tombol chat "?" jangan menimpa layar welcome; muncul halus setelah Home terbuka */
+html .rabbit-chat{transition:opacity .7s var(--pm-ease),transform .7s var(--pm-ease)}
+html.intro-lock .rabbit-chat{opacity:0;pointer-events:none;transform:translate3d(0,14px,0)}

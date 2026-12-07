@@ -1,6 +1,7 @@
-# Website
+# Website (lapisan animasi ringan)
 
-- Halaman HTML berada di folder ini agar tautan antarhalaman tetap sederhana.
-- `assets/css/site-polish.css` berisi aturan tampilan bersama untuk semua halaman.
-- `integrations/google-apps-script.gs` berisi backend Google Apps Script untuk formulir dan fitur terkait.
-- `Home_files/` menyimpan aset lokal yang dipakai oleh `Home.html`.
+- `assets/css/perf-motion.css` dan `assets/js/perf-motion.js` dimuat paling akhir di setiap halaman.
+- Urutan masuk: Welcome -> monogram "M." + kerai terbuka -> Home tersusun bertahap. Tombol "Lewati" tersedia.
+- Mode hemat otomatis di perangkat lemah. Paksa lewat console: localStorage.setItem('pm-lite','1') (atau '0' untuk mematikan).
+- Home.html (snapshot browser) tidak diubah; gunakan index.html.
+- Sisa README lama: lihat README asli (site-polish.css, integrations/, Home_files/).
